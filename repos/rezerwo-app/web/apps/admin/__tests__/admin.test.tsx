@@ -32,6 +32,18 @@ describe("admin page", () => {
     expect(screen.getByRole("heading", { name: "Rezerwacje biura" })).toBeInTheDocument();
   });
 
+  it("test_AdminPage_header_showsOfficeOverviewHeading", () => {
+    render(<AdminPage />);
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    expect(screen.getByRole("heading", { level: 1, name: "Przegląd biura" })).toBeInTheDocument();
+    expect(screen.queryByText("Panel administracyjny")).toBeNull();
+    expect(screen.getByText("Panel office managera")).toBeInTheDocument();
+    expect(screen.getByText("Sale i rezerwacje biura w Warszawie.")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Lizbona" }));
+    expect(screen.getByText("Sale i rezerwacje biura w Lizbonie.")).toBeInTheDocument();
+  });
+
   it("test_AdminPage_roomsTable_addsNextBookingAsLastColumn", async () => {
     render(<AdminPage />);
     const table = await roomsTable();

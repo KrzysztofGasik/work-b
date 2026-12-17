@@ -1,0 +1,12 @@
+services:
+  openwiki:
+    build: .docker/openwiki
+    ports:
+      - "127.0.0.1:8787:8787"
+  dotnet:
+    build: .docker/dotnet
+    init: true
+    working_dir: /workspace/repos/rezerwo-app
+    command: ["sleep", "infinity"]
+    volumes:
+      - ./repos:/workspace/repos

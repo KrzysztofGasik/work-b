@@ -1,0 +1,44 @@
+# REZ-101: Tygodniowa liczba rezerwacji sal
+
+Status: szkic z uzupełnioną regułą tygodnia.
+
+Zwracaj `weekly_booking_count` jako liczbę całkowitą dla każdej sali z `GET /rooms`.
+Użyj typu `Room` dla tej trasy.
+Zachowaj aktywne sale bez pasujących rezerwacji. Zwracaj dla nich zero.
+Zachowaj filtr biura i filtr wyposażenia bez rozróżniania wielkości liter.
+Nie zmieniaj odpowiedzi administracyjnych. Nie zmieniaj odpowiedzi o dostępności. Nie zmieniaj innych tras.
+Interfejs użytkownika, wykresy i eksporty są poza zakresem.
+
+## Reguła tygodnia
+
+Pobierz bieżący czas z `TimeProvider`.
+Wyznacz bieżący tydzień osobno w strefie czasowej każdego biura.
+Zlicz potwierdzone rezerwacje, których początek przypada od początku tygodnia włącznie do końca tygodnia wyłącznie.
+
+Wiki: `workshop`. Strona: `openwiki/week-policy.md`. Sekcja: `Finance week` (`finance-week`).
+
+Tydzień finansowy zaczyna się w poniedziałek o 06:00 czasu lokalnego biura. Kończy się przed 06:00 czasu lokalnego w kolejny poniedziałek. Użyj strefy czasowej biura, w którym jest sala. Licz potwierdzone rezerwacje według czasu rozpoczęcia.
+
+## Kroki implementacji
+
+1. Pobierz bieżący czas z `TimeProvider`.
+2. Dla każdego biura wywołaj `FinanceWeek.LocalDay(now, zone)`. Metoda zwraca chwilę w UTC typu `DateTime`. Od niej wyznacz początek i koniec tygodnia w UTC.
+3. Użyj tych granic bez dodatkowego przeliczania strefy.
+4. Zlicz potwierdzone rezerwacje dla każdej sali za pomocą `starts_at_utc` i granic tygodnia.
+5. Zachowaj aktywne sale bez pasujących rezerwacji. Zwróć dla nich zero.
+6. Zmapuj wyniki na `Room` w `RoomsController.List`.
+
+## Kryteria akceptacji
+
+- Użyj `ApiFactory.Clock` i odizolowanych danych w SQLite.
+- Ustaw zegar przez `Clock.AdjustTime` na chwilę wcześniejszą niż domyślna data w fabryce.
+- Sprawdź odpowiedź HTTP jako JSON. Nie używaj nowego typu odpowiedzi C#.
+- Sprawdź Warszawę i Lizbonę w chwili pomiędzy granicami ich tygodni.
+- Dodaj rezerwacje na obu granicach tygodnia. Początek to poniedziałek 06:00 czasu lokalnego biura, włącznie. Koniec to kolejny poniedziałek 06:00 czasu lokalnego biura, wyłącznie.
+- Rezerwacja potwierdzona na początku tygodnia jest uwzględniona. Rezerwacja na końcu tygodnia nie jest uwzględniona.
+- Rezerwacja, która zaczęła się przed tygodniem, nie wchodzi do licznika.
+- Rezerwacja anulowana nie jest uwzględniona. Sala bez pasujących rezerwacji zostaje na liście z licznikiem zero.
+- Stały zegar daje osobne granice tygodnia dla Warszawy i Lizbony.
+- Filtr `officeId` nadal działa. Filtr `equipment` nadal działa i nie rozróżnia wielkości liter.
+- Tylko `GET /rooms` zwraca nowe pole.
+- Sprawdź dokładne identyfikatory sal i ich liczniki.
